@@ -1,0 +1,15 @@
+# IDEs
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Extension local data
+*.pem
+*.crx
+
+# Assets we don't want in the public repo (if any)
+# Assets/private/

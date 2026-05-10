@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>PhoneLayer — Dialer</title>
+    <style>
+        :root {
+            --primary: #6a4cff;
+            --black: #0c0c0c;
+            --dark-grey: #1a1a1a;
+            --white: #ffffff;
+        }
+
+        body {
+            background-color: var(--black);
+            color: var(--white);
+            font-family: 'Inter', -apple-system, sans-serif;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 0.75rem;
+        }
+
+        .header h1 {
+            font-size: 1.1rem;
+            font-weight: 800;
+            margin: 0;
+            color: var(--primary);
+            letter-spacing: -0.03em;
+            text-transform: uppercase;
+        }
+
+        .field {
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .field label {
+            font-size: 0.65rem;
+            font-weight: 800;
+            color: #4b5563;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .field input, .field textarea {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: white;
+            padding: 0.75rem;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+            font-family: inherit;
+        }
+
+        .field input:focus, .field textarea:focus {
+            border-color: var(--primary);
+        }
+
+        .field textarea {
+            resize: none;
+            flex: 1;
+            min-height: 100px;
+        }
+
+        .actions {
+            margin-top: auto;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .send-btn {
+            flex: 1;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .send-btn:hover {
+            background: #5b42f3;
+            transform: translateY(-1px);
+        }
+
+        .discard-btn {
+            background: rgba(255, 255, 255, 0.05);
+            color: #9ca3af;
+            border: none;
+            padding: 1rem;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex: 1;
+        }
+
+        .discard-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .dialpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .dial-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .dial-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--primary);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            color: #9ca3af;
+            border: none;
+            padding: 0.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        #tab-sms { display: none; flex-direction: column; flex: 1; }
+        #tab-call { display: flex; flex-direction: column; flex: 1; }
+    </style>
+</head>
+<body>
+    <div style="display:flex; justify-content:center; margin-bottom: 1rem;">
+        <img src="Icons/icon32.png" width="24" height="24" alt="Logo">
+    </div>
+    <div class="tabs">
+        <button class="tab-btn active" id="btn-tab-call">Dialer</button>
+        <button class="tab-btn" id="btn-tab-sms">SMS</button>
+    </div>
+
+    <div class="field">
+        <label>Recipient Number</label>
+        <input type="text" id="pl-to" placeholder="+1 (555) 000-0000">
+    </div>
+
+    <div id="tab-call">
+        <div id="dialpad-wrapper">
+            <div class="dialpad">
+                <button class="dial-btn">1</button>
+                <button class="dial-btn">2</button>
+                <button class="dial-btn">3</button>
+                <button class="dial-btn">4</button>
+                <button class="dial-btn">5</button>
+                <button class="dial-btn">6</button>
+                <button class="dial-btn">7</button>
+                <button class="dial-btn">8</button>
+                <button class="dial-btn">9</button>
+                <button class="dial-btn">*</button>
+                <button class="dial-btn">0</button>
+                <button class="dial-btn">#</button>
+            </div>
+        </div>
+        <button id="show-dialpad-btn" class="discard-btn" style="display:none; margin-bottom: 1rem; width: 100%; font-size: 0.7rem; padding: 0.5rem;">Show Dialpad</button>
+        <div class="actions">
+            <button class="send-btn" id="call-btn">Call</button>
+        </div>
+    </div>
+
+    <div id="tab-sms">
+        <div class="field" style="flex: 1; display: flex; flex-direction: column; min-height: 0;">
+            <label>Message</label>
+            <textarea id="pl-message" placeholder="Type your message..."></textarea>
+        </div>
+        <div class="actions">
+            <button class="discard-btn" id="clear-sms-btn">Clear</button>
+            <button class="send-btn" id="send-sms-btn">Send SMS</button>
+        </div>
+    </div>
+
+    <script src="sidepanel.js"></script>
+</body>
+</html>

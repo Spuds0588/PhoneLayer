@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhoneLayer - Serverless VoIP & SMS for the Modern Web</title>
+    <meta name="description" content="PhoneLayer intercepts tel: and sms: links to provide a seamless, serverless communication experience directly in your browser.">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.0/css/bulma.min.css">
+    <script defer src="https://use.fontawesome.com/releases/v5.15.4/js/all.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6a4cff;
+            --primary-dark: #4e36cc;
+            --primary-light: #8e7aff;
+            --bg-dark: #0a0a0f;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --text-main: #f3f4f6;
+            --text-dim: #9ca3af;
+        }
+
+        html { scroll-behavior: smooth; background-color: var(--bg-dark); }
+        body { 
+            color: var(--text-main); 
+            font-family: 'Outfit', sans-serif; 
+            margin: 0;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .bg-gradient-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(106, 76, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(142, 122, 255, 0.1) 0%, transparent 50%);
+        }
+
+        .hero { 
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .hero .title { 
+            color: white; 
+            font-weight: 800; 
+            font-size: 4.5rem;
+            letter-spacing: -0.05em;
+            line-height: 1.1;
+        }
+
+        .hero .subtitle { 
+            color: var(--text-dim);
+            font-size: 1.5rem;
+            max-width: 750px;
+            margin: 1.5rem auto 0 !important;
+        }
+
+        .button.is-primary { 
+            background: var(--primary); 
+            border: none; 
+            font-weight: 700; 
+            color: white;
+            box-shadow: 0 10px 20px rgba(106, 76, 255, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 50px;
+        }
+
+        .button.is-primary:hover { 
+            transform: translateY(-4px);
+            box-shadow: 0 15px 30px rgba(106, 76, 255, 0.5);
+            background: var(--primary-light);
+        }
+
+        .tag.coming-soon {
+            background-color: rgba(106, 76, 255, 0.1);
+            color: var(--primary-light);
+            border: 1px solid rgba(106, 76, 255, 0.3);
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            height: auto;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            padding: 3rem;
+            height: 100%;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .feature-card:hover {
+            border-color: rgba(106, 76, 255, 0.4);
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--primary-light);
+            margin-bottom: 1.5rem;
+        }
+
+        .navbar-github {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            z-index: 100;
+        }
+
+        .github-link {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: color 0.3s;
+        }
+
+        .github-link:hover { color: white; }
+
+        footer {
+            padding: 4rem 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+            color: var(--text-dim);
+        }
+
+        .highlight-blue {
+            color: var(--primary-light);
+        }
+
+        /* Float Animation */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .floating-logo {
+            animation: float 6s ease-in-out infinite;
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-gradient-overlay"></div>
+
+    <nav class="navbar-github">
+        <a href="https://github.com/Spuds0588/PhoneLayer" class="github-link">
+            <i class="fab fa-github fa-lg"></i> GitHub
+        </a>
+    </nav>
+
+    <section class="hero">
+        <div class="container has-text-centered">
+            <div class="floating-logo">
+                <img src="extension/Icons/icon128.png" width="120" style="filter: drop-shadow(0 0 30px rgba(106, 76, 255, 0.4));" alt="PhoneLayer Logo">
+            </div>
+            <span class="tag coming-soon is-rounded mb-5">Coming Soon to Chrome Web Store</span>
+            <h1 class="title">
+                The Zero-Backend <br><span class="highlight-blue">Phone Layer.</span>
+            </h1>
+            <h2 class="subtitle">
+                PhoneLayer transforms every phone number on the web into a one-click communication hub. 
+                Serverless VoIP, Click-to-Dial, and draggable SMS modals—all powered by your own Twilio or Telnyx keys.
+            </h2>
+            <div class="mt-6">
+                <a href="https://github.com/Spuds0588/PhoneLayer" class="button is-primary is-large px-6">
+                    <i class="fab fa-github mr-2"></i> View on GitHub
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="columns is-multiline">
+                <div class="column is-4">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-phone-alt"></i></div>
+                        <h3 class="title is-4 has-text-white">Click-to-Dial</h3>
+                        <p>Intercepts <code>tel:</code> links and plain-text numbers. Bridge calls to your physical phone instantly via Twilio.</p>
+                    </div>
+                </div>
+                <div class="column is-4">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-sms"></i></div>
+                        <h3 class="title is-4 has-text-white">Draggable SMS</h3>
+                        <p>Beautiful, context-aware SMS modals that follow you across the web. Type and send without leaving your current tab.</p>
+                    </div>
+                </div>
+                <div class="column is-4">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                        <h3 class="title is-4 has-text-white">100% Serverless</h3>
+                        <p>No backend servers. No data collection. Your API keys stay in your browser's secure storage.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 PhoneLayer. Built for productivity and privacy.</p>
+            <div class="mt-4">
+                <a href="https://github.com/Spuds0588/PhoneLayer" class="has-text-grey-light">GitHub Repo</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

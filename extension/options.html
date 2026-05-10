@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>PhoneLayer — Settings</title>
+    <link rel="stylesheet" href="bulma.min.css">
+    <style>
+        :root {
+            --primary: #6a4cff;
+            --black: #000000;
+            --dark-grey: #111111;
+            --white: #ffffff;
+        }
+
+        body {
+            background-color: var(--black);
+            color: var(--white);
+            font-family: 'Inter', -apple-system, sans-serif;
+            min-height: 100vh;
+            padding: 4rem 2rem;
+        }
+
+        .container {
+            max-width: 700px;
+        }
+
+        .settings-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .title { color: var(--white) !important; font-weight: 800; letter-spacing: -0.05em; }
+        .subtitle { color: #9ca3af !important; margin-bottom: 3rem !important; }
+
+        .field-label-custom {
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+            display: block;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+        }
+        
+        .input, .select select {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: var(--white) !important;
+            border-radius: 12px !important;
+            height: 3.5rem !important;
+        }
+        
+        .input:focus, .select select:focus {
+            border-color: var(--primary) !important;
+        }
+
+        .button.is-primary {
+            background-color: var(--primary);
+            border: none;
+            font-weight: 700;
+            height: 3.5rem;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .button.is-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(106, 76, 255, 0.3);
+            background-color: #5b42f3;
+        }
+
+        hr { background-color: rgba(255, 255, 255, 0.1); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <style>
+            .button-group {
+                display: flex;
+                gap: 0.5rem;
+                background: rgba(255, 255, 255, 0.05);
+                padding: 0.5rem;
+                border-radius: 16px;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            .button-group .btn-option {
+                flex: 1;
+                background: transparent;
+                border: none;
+                color: #9ca3af;
+                padding: 1rem;
+                border-radius: 12px;
+                cursor: pointer;
+                font-weight: 600;
+                transition: all 0.2s;
+                text-align: center;
+                font-size: 0.9rem;
+            }
+            .button-group .btn-option.is-active {
+                background: var(--primary);
+                color: var(--white);
+                box-shadow: 0 4px 12px rgba(106, 76, 255, 0.3);
+            }
+            .button-group .btn-option:hover:not(.is-active) {
+                background: rgba(255, 255, 255, 0.08);
+                color: var(--white);
+            }
+        </style>
+
+        <div class="settings-card">
+            <div style="display:flex; justify-content:center; margin-bottom: 2rem;">
+                <img src="Icons/icon128.png" width="80" height="80" alt="Logo">
+            </div>
+            <h1 class="title is-2">PhoneLayer Settings</h1>
+            <p class="subtitle is-5">Configure your VoIP providers and preferences.</p>
+
+            <div class="field mb-6">
+                <label class="field-label-custom">VoIP Provider</label>
+                <div class="button-group" id="provider-buttons">
+                    <button class="btn-option is-active" data-value="twilio">Twilio</button>
+                    <button class="btn-option" data-value="telnyx">Telnyx</button>
+                </div>
+                <p class="help has-text-grey-light">Choose your primary voice and SMS gateway.</p>
+            </div>
+
+            <div class="columns is-multiline">
+                <div class="column is-6">
+                    <div class="field mb-5">
+                        <label class="field-label-custom">Account SID</label>
+                        <div class="control">
+                            <input class="input" type="text" id="account-sid" placeholder="ACxxxxxxxxxxxxxxxx">
+                        </div>
+                    </div>
+                </div>
+                <div class="column is-6">
+                    <div class="field mb-5">
+                        <label class="field-label-custom">Auth Token</label>
+                        <div class="control">
+                            <input class="input" type="password" id="auth-token" placeholder="••••••••••••••••">
+                        </div>
+                    </div>
+                </div>
+                <div class="column is-6">
+                    <div class="field mb-5">
+                        <label class="field-label-custom">Twilio Number (Caller ID)</label>
+                        <div class="field has-addons">
+                            <div class="control is-expanded">
+                                <div class="select is-fullwidth">
+                                    <select id="caller-id-select">
+                                        <option value="">Enter keys to fetch...</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="control">
+                                <button class="button is-primary" id="btn-fetch-numbers" title="Fetch numbers from Twilio">
+                                    ↻
+                                </button>
+                            </div>
+                        </div>
+                        <p class="help has-text-grey-light">Automatically fetched from your Twilio account.</p>
+                    </div>
+                </div>
+                <div class="column is-6">
+                    <div class="field mb-5">
+                        <label class="field-label-custom">Your Personal Phone</label>
+                        <div class="control">
+                            <input class="input" type="text" id="personal-phone" placeholder="+1234567890">
+                        </div>
+                        <p class="help has-text-grey-light">The phone that will ring when you click 'Call'.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="field mb-6">
+                <label class="field-label-custom">Outbound Caller ID</label>
+                <div class="control">
+                    <input class="input" type="text" id="caller-id" placeholder="+1234567890">
+                </div>
+                <p class="help has-text-grey-light">The verified phone number to use for outgoing calls/SMS.</p>
+            </div>
+
+            <hr>
+
+            <div class="field mb-6">
+                <label class="field-label-custom">MMS Storage (S3 Compatible)</label>
+                <div class="control mb-3">
+                    <input class="input" type="text" id="s3-endpoint" placeholder="s3.amazonaws.com">
+                </div>
+                <div class="control">
+                    <input class="input" type="text" id="s3-bucket" placeholder="your-mms-bucket">
+                </div>
+                <p class="help has-text-grey-light">Endpoint and Bucket name for hosting image attachments.</p>
+            </div>
+
+            <div class="field mt-6">
+                <button id="save-btn" class="button is-primary is-fullwidth">Save Configuration</button>
+            </div>
+            
+            <p id="status-msg" class="has-text-centered mt-4" style="color: #4ade80; display: none;">Settings saved successfully!</p>
+        </div>
+    </div>
+    <script src="options.js"></script>
+</body>
+</html>

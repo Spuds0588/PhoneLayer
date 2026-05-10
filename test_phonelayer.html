@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhoneLayer Test Page</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            background-color: #f9fafb;
+            color: #111827;
+        }
+        h1 { color: #6a4cff; margin-bottom: 0.5rem; }
+        .config-box {
+            background: #6a4cff;
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 15px -3px rgba(106, 76, 255, 0.2);
+        }
+        .config-box label { display: block; font-weight: 700; margin-bottom: 0.5rem; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.05em; }
+        .config-box input {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: none;
+            font-size: 1.1rem;
+            box-sizing: border-box;
+        }
+        .test-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .test-section h2 {
+            margin-top: 0;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 0.5rem;
+        }
+        ul { list-style: none; padding: 0; }
+        li { margin-bottom: 1rem; font-size: 1.1rem; }
+        a { color: #6a4cff; text-decoration: none; font-weight: 600; }
+        a:hover { text-decoration: underline; }
+        .code-block {
+            background: #f3f4f6;
+            padding: 0.3rem 0.6rem;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #4b5563;
+            margin-left: 0.5rem;
+        }
+        strong.target-num { color: #6a4cff; }
+    </style>
+</head>
+<body>
+    <h1>PhoneLayer Testing Grounds</h1>
+    <p style="margin-bottom: 2rem; color: #6b7280;">Test link interception, Click-to-Dial, and SMS modal injection.</p>
+
+    <div class="config-box">
+        <label for="dest-number">Target Destination Number (Not your own!)</label>
+        <input type="text" id="dest-number" placeholder="Enter phone number (e.g. 5551234567)" value="2397847397">
+    </div>
+
+    <div class="test-section">
+        <h2>1. Test 'tel:' Links (Click-to-Dial)</h2>
+        <p>These should open the Side Panel and hide the dialpad.</p>
+        <ul>
+            <li><a href="tel:2397847397" class="dynamic-link" data-type="tel">Call <span class="num-display">2397847397</span></a> <span class="code-block num-code">tel:2397847397</span></li>
+        </ul>
+    </div>
+
+    <div class="test-section">
+        <h2>2. Test 'sms:' Links (Modal Injection)</h2>
+        <p>These should open the in-page draggable SMS modal.</p>
+        <ul>
+            <li><a href="sms:2397847397" class="dynamic-link" data-type="sms">Text <span class="num-display">2397847397</span> (Basic)</a> <span class="code-block num-code">sms:2397847397</span></li>
+            <li><a href="sms:2397847397?body=Hello%20from%20PhoneLayer!" class="dynamic-link" data-type="sms" data-body="Hello%20from%20PhoneLayer!">Text <span class="num-display">2397847397</span> (Pre-filled Body)</a></li>
+        </ul>
+    </div>
+
+    <div class="test-section">
+        <h2>3. Test Context Menu</h2>
+        <p>Highlight the number below, right-click, and select <strong>Call via PhoneLayer</strong>.</p>
+        <ul>
+            <li>Plain text number: <strong class="target-num num-display">2397847397</strong></li>
+        </ul>
+    </div>
+
+    <script>
+        const input = document.getElementById('dest-number');
+        const links = document.querySelectorAll('.dynamic-link');
+        const displays = document.querySelectorAll('.num-display');
+        const codes = document.querySelectorAll('.num-code');
+
+        function updateLinks() {
+            const rawVal = input.value.replace(/\D/g, '');
+            const formatted = rawVal.length === 10 ? `(${rawVal.slice(0,3)}) ${rawVal.slice(3,6)}-${rawVal.slice(6)}` : rawVal;
+
+            displays.forEach(el => el.textContent = formatted || 'Enter Number');
+            
+            links.forEach(link => {
+                const type = link.dataset.type;
+                const body = link.dataset.body ? `?body=${link.dataset.body}` : '';
+                link.href = `${type}:${rawVal}${body}`;
+            });
+
+            codes.forEach(code => {
+                const type = code.previousElementSibling.dataset.type;
+                code.textContent = `${type}:${rawVal}`;
+            });
+        }
+
+        input.addEventListener('input', updateLinks);
+        updateLinks(); // Initial run
+    </script>
+</body>
+</html>

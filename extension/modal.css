@@ -1,0 +1,178 @@
+/* PhoneLayer Modal Styles */
+.phonelayer-modal-overlay {
+    all: initial !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    background: rgba(0, 0, 0, 0.4) !important;
+    backdrop-filter: blur(4px) !important;
+    z-index: 2147483646 !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    font-family: 'Inter', -apple-system, sans-serif !important;
+    animation: plFadeIn 0.4s ease-out forwards !important;
+}
+
+.phonelayer-modal-overlay.dragged {
+    background: transparent !important;
+    backdrop-filter: none !important;
+    pointer-events: none !important;
+}
+
+@keyframes plFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.phonelayer-modal-container {
+    all: initial !important;
+    position: relative !important;
+    pointer-events: auto !important;
+    width: 600px !important;
+    max-width: 90vw !important;
+    max-height: 90vh !important;
+    background: #111111 !important;
+    border-radius: 20px !important;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    font-family: 'Inter', -apple-system, sans-serif !important;
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+    color: white !important;
+    z-index: 2147483647 !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    animation: plSlideUp 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards !important;
+}
+
+@keyframes plSlideUp {
+    from { transform: translateY(60px) scale(0.95); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.phonelayer-header {
+    background: #6a4cff !important;
+    color: white !important;
+    padding: 10px 20px !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    cursor: move !important;
+    user-select: none !important;
+}
+
+.phonelayer-header h2 {
+    margin: 0 !important;
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    color: white !important;
+    letter-spacing: -0.03em !important;
+    text-transform: uppercase !important;
+}
+
+.phonelayer-close-btn {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: none !important;
+    color: white !important;
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 50% !important;
+    font-size: 19px !important;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: all 0.2s !important;
+}
+
+.phonelayer-close-btn:hover {
+    background: white !important;
+    color: #6a4cff !important;
+}
+
+.phonelayer-body {
+    padding: 1.5rem !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+.phonelayer-row {
+    display: flex !important;
+    align-items: center !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+    padding: 8px 0 !important;
+}
+
+.phonelayer-label-cell {
+    width: 80px !important;
+    font-size: 13px !important;
+    color: #9ca3af !important;
+    font-weight: 600 !important;
+}
+
+.phonelayer-input-cell {
+    flex: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+}
+
+.phonelayer-input-cell input, .phonelayer-input-cell textarea {
+    flex: 1 !important;
+    background: transparent !important;
+    border: none !important;
+    color: white !important;
+    padding: 4px 0 !important;
+    font-size: 14px !important;
+    outline: none !important;
+    font-family: inherit !important;
+    resize: none !important;
+}
+
+.phonelayer-input-cell textarea {
+    min-height: 100px !important;
+}
+
+.phonelayer-footer {
+    padding: 20px 24px !important;
+    background: #0a0a0a !important;
+    display: flex !important;
+    justify-content: flex-end !important;
+    gap: 12px !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+.phonelayer-btn {
+    padding: 12px 24px !important;
+    border-radius: 12px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    font-size: 15px !important;
+    transition: all 0.2s !important;
+    border: none !important;
+}
+
+.phonelayer-btn-primary {
+    background: #6a4cff !important;
+    color: white !important;
+}
+
+.phonelayer-btn-primary:hover {
+    background: #5b42f3 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 10px 20px rgba(106, 76, 255, 0.3) !important;
+}
+
+.phonelayer-btn-secondary {
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: #9ca3af !important;
+}
+
+.phonelayer-btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #fff !important;
+}
