@@ -1,52 +1,78 @@
 // options.js
 document.addEventListener('DOMContentLoaded', () => {
-    const saveBtn = document.getElementById('save-btn');
+    const saveBtn = document.getElementById('save-settings');
     const statusMsg = document.getElementById('status-msg');
+    const providerCards = document.querySelectorAll('.provider-card');
+    const flowOAuth = document.getElementById('flow-oauth');
+    const flowApiKey = document.getElementById('flow-apikey');
+    const flowNative = document.getElementById('flow-native');
+    const commonSettings = document.getElementById('common-settings');
 
     let selectedProvider = 'twilio';
-    const providerButtons = document.querySelectorAll('#provider-buttons .btn-option');
 
-    providerButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            providerButtons.forEach(b => b.classList.remove('is-active'));
-            btn.classList.add('is-active');
-            selectedProvider = btn.dataset.value;
+    const updateFlowUI = (provider) => {
+        // Reset displays
+        [flowOAuth, flowApiKey, flowNative].forEach(el => el.style.display = 'none');
+        commonSettings.style.display = 'block';
+
+        if (provider === 'twilio' || provider === 'ringcentral' || provider === 'zoom') {
+            flowOAuth.style.display = 'block';
+        } else if (provider === 'msteams' || provider === 'facetime') {
+            flowNative.style.display = 'block';
+            commonSettings.style.display = 'none'; // No common settings needed for native
+        }
+    };
+
+    providerCards.forEach(card => {
+        card.addEventListener('click', () => {
+            providerCards.forEach(c => c.classList.remove('active'));
+            card.classList.add('active');
+            selectedProvider = card.dataset.value;
+            updateFlowUI(selectedProvider);
         });
+    });
+
+    // Connect Account Button (OAuth Flow)
+    document.getElementById('btn-connect-oauth').addEventListener('click', () => {
+        if (selectedProvider === 'twilio') {
+            // Placeholder: This would be the ConnectAppSid you generate in Twilio Console
+            const connectAppSid = 'CNxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'; 
+            const authUrl = `https://www.twilio.com/authorize/${connectAppSid}`;
+            window.open(authUrl, '_blank');
+        } else {
+            alert(`${selectedProvider.toUpperCase()} OAuth integration coming soon!`);
+        }
     });
 
     const callerIdSelect = document.getElementById('caller-id-select');
     const fetchBtn = document.getElementById('btn-fetch-numbers');
 
-    const fetchTwilioNumbers = async () => {
+    const fetchNumbers = async () => {
         const sid = document.getElementById('account-sid').value.trim();
         const token = document.getElementById('auth-token').value.trim();
         
-        if (!sid || !token) {
-            alert('Please enter your Account SID and Auth Token first.');
-            return;
-        }
-
         fetchBtn.classList.add('is-loading');
         callerIdSelect.innerHTML = '<option>Loading numbers...</option>';
 
         try {
+            // For now, Twilio still uses the SID/Token until the Connect flow callback is fully implemented
             const url = `https://api.twilio.com/2010-04-01/Accounts/${sid}/IncomingPhoneNumbers.json`;
-            const auth = btoa(`${sid}:${token}`);
+            const headers = { 'Authorization': `Basic ${btoa(`${sid}:${token}`)}` };
             
-            const response = await fetch(url, {
-                headers: { 'Authorization': `Basic ${auth}` }
-            });
+            const response = await fetch(url, { headers });
             const data = await response.json();
 
-            if (response.ok && data.incoming_phone_numbers) {
+            if (response.ok) {
                 callerIdSelect.innerHTML = '';
-                if (data.incoming_phone_numbers.length === 0) {
+                const numbers = data.incoming_phone_numbers;
+                
+                if (!numbers || numbers.length === 0) {
                     callerIdSelect.innerHTML = '<option value="">No numbers found</option>';
                 } else {
-                    data.incoming_phone_numbers.forEach(num => {
+                    numbers.forEach(num => {
                         const opt = document.createElement('option');
                         opt.value = num.phone_number;
-                        opt.textContent = num.friendly_name || num.phone_number;
+                        opt.textContent = num.phone_number;
                         callerIdSelect.appendChild(opt);
                     });
                 }
@@ -56,30 +82,31 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } catch (error) {
             console.error('Fetch failed:', error);
-            alert('Network error while fetching numbers.');
+            alert('Network error.');
             callerIdSelect.innerHTML = '<option value="">Error</option>';
         } finally {
             fetchBtn.classList.remove('is-loading');
         }
     };
 
-    fetchBtn.addEventListener('click', fetchTwilioNumbers);
+    fetchBtn.addEventListener('click', fetchNumbers);
 
     // Load saved settings
     chrome.storage.local.get(['settings'], (result) => {
         if (result.settings) {
             const s = result.settings;
             selectedProvider = s.provider || 'twilio';
-            providerButtons.forEach(b => {
-                if (b.dataset.value === selectedProvider) {
-                    b.click();
+            
+            providerCards.forEach(c => {
+                if (c.dataset.value === selectedProvider) {
+                    c.click();
                 }
             });
+
             document.getElementById('account-sid').value = s.accountSid || '';
             document.getElementById('auth-token').value = s.authToken || '';
             document.getElementById('personal-phone').value = s.personalPhone || '';
             
-            // If we have a saved callerId, add it as a temporary option so it shows up
             if (s.callerId) {
                 const opt = document.createElement('option');
                 opt.value = s.callerId;
@@ -87,9 +114,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 opt.selected = true;
                 callerIdSelect.appendChild(opt);
             }
-
-            document.getElementById('s3-endpoint').value = s.s3Endpoint || '';
-            document.getElementById('s3-bucket').value = s.s3Bucket || '';
         }
     });
 
@@ -100,15 +124,10 @@ document.addEventListener('DOMContentLoaded', () => {
             authToken: document.getElementById('auth-token').value,
             callerId: document.getElementById('caller-id-select').value,
             personalPhone: document.getElementById('personal-phone').value,
-            s3Endpoint: document.getElementById('s3-endpoint').value,
-            s3Bucket: document.getElementById('s3-bucket').value,
         };
 
         chrome.storage.local.set({ settings }, () => {
-            statusMsg.style.display = 'block';
-            setTimeout(() => {
-                statusMsg.style.display = 'none';
-            }, 3000);
+            alert('Configuration Saved!');
         });
     });
 });

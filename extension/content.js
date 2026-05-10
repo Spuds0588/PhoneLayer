@@ -2,6 +2,18 @@
 
 console.log('[PhoneLayer Content] Active.');
 
+// Check if we are on the PhoneLayer OAuth redirect page
+if (window.location.href.includes('spuds0588.github.io/PhoneLayer/redirect.html')) {
+    const urlParams = new URLSearchParams(window.location.search);
+    const params = Object.fromEntries(urlParams.entries());
+    
+    if (Object.keys(params).length > 0) {
+        chrome.runtime.sendMessage({ action: 'oauth_callback', data: params }, (response) => {
+            console.log('OAuth data sent to PhoneLayer extension:', response);
+        });
+    }
+}
+
 // Event Delegation for tel: and sms: links
 document.documentElement.addEventListener('click', (event) => {
   const telLink = event.target.closest('a[href^="tel:"]');
@@ -98,8 +110,8 @@ function openModal(data) {
       if (!recipient || !body) return;
 
       const { settings } = await chrome.storage.local.get('settings');
-      if (!settings || !settings.accountSid || !settings.authToken) {
-          alert('Please configure your Twilio settings in the extension options first.');
+      if (!settings || !settings.authToken) {
+          alert('Please configure your provider settings in the extension options first.');
           return;
       }
 
@@ -109,22 +121,44 @@ function openModal(data) {
       sendBtn.disabled = true;
 
       try {
-          const url = `https://api.twilio.com/2010-04-01/Accounts/${settings.accountSid}/Messages.json`;
-          const auth = btoa(`${settings.accountSid}:${settings.authToken}`);
+          const isTelnyx = settings.provider === 'telnyx';
+          const url = isTelnyx 
+              ? 'https://api.telnyx.com/v2/messages' 
+              : `https://api.twilio.com/2010-04-01/Accounts/${settings.accountSid}/Messages.json`;
           
-          const formData = new URLSearchParams();
-          formData.append('To', recipient);
-          formData.append('From', settings.callerId);
-          formData.append('Body', body);
+          const authHeader = isTelnyx 
+              ? `Bearer ${settings.authToken}` 
+              : `Basic ${btoa(`${settings.accountSid}:${settings.authToken}`)}`;
 
-          const response = await fetch(url, {
-              method: 'POST',
-              headers: {
-                  'Authorization': `Basic ${auth}`,
-                  'Content-Type': 'application/x-www-form-urlencoded'
-              },
-              body: formData
-          });
+          let response;
+          if (isTelnyx) {
+              response = await fetch(url, {
+                  method: 'POST',
+                  headers: {
+                      'Authorization': authHeader,
+                      'Content-Type': 'application/json'
+                  },
+                  body: JSON.stringify({
+                      'from': settings.callerId,
+                      'to': recipient.startsWith('+') ? recipient : `+${recipient}`,
+                      'text': body
+                  })
+              });
+          } else {
+              const formData = new URLSearchParams();
+              formData.append('To', recipient.startsWith('+') ? recipient : `+${recipient}`);
+              formData.append('From', settings.callerId);
+              formData.append('Body', body);
+
+              response = await fetch(url, {
+                  method: 'POST',
+                  headers: {
+                      'Authorization': authHeader,
+                      'Content-Type': 'application/x-www-form-urlencoded'
+                  },
+                  body: formData
+              });
+          }
 
           const result = await response.json();
           
@@ -132,13 +166,13 @@ function openModal(data) {
               alert('SMS sent successfully!');
               closeModal();
           } else {
-              alert(`Twilio Error: ${result.message || 'Unknown error'}`);
+              alert(`Provider Error: ${result.message || (result.errors ? result.errors[0].detail : 'Unknown error')}`);
               sendBtn.textContent = originalText;
               sendBtn.disabled = false;
           }
       } catch (error) {
           console.error('SMS failed:', error);
-          alert('Failed to send SMS. Check your network or settings.');
+          alert('Failed to send SMS.');
           sendBtn.textContent = originalText;
           sendBtn.disabled = false;
       }

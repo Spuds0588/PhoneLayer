@@ -119,64 +119,105 @@
             <p class="subtitle is-5">Configure your VoIP providers and preferences.</p>
 
             <div class="field mb-6">
-                <label class="field-label-custom">VoIP Provider</label>
-                <div class="button-group" id="provider-buttons">
-                    <button class="btn-option is-active" data-value="twilio">Twilio</button>
-                    <button class="btn-option" data-value="telnyx">Telnyx</button>
-                </div>
-                <p class="help has-text-grey-light">Choose your primary voice and SMS gateway.</p>
-            </div>
+        <h1 class="title is-2 mb-6">PhoneLayer Settings</h1>
 
-            <div class="columns is-multiline">
-                <div class="column is-6">
-                    <div class="field mb-5">
-                        <label class="field-label-custom">Account SID</label>
-                        <div class="control">
-                            <input class="input" type="text" id="account-sid" placeholder="ACxxxxxxxxxxxxxxxx">
+        <!-- Provider Selection Section -->
+        <div class="card mb-6">
+            <div class="card-content">
+                <h2 class="title is-4 mb-5">Choose Your Provider</h2>
+                <div class="columns is-multiline" id="provider-gallery">
+                    <div class="column is-4">
+                        <button class="provider-card active" data-value="twilio">
+                            <div class="provider-icon"><i class="fas fa-sms"></i></div>
+                            <div class="provider-name">Twilio</div>
+                            <div class="provider-type">OAuth / Connect</div>
+                        </button>
+                    </div>
+                    <div class="column is-4">
+                        <button class="provider-card" data-value="ringcentral">
+                            <div class="provider-icon"><i class="fas fa-phone-square"></i></div>
+                            <div class="provider-name">RingCentral</div>
+                            <div class="provider-type">OAuth 2.0</div>
+                        </button>
+                    </div>
+                    <div class="column is-4">
+                        <button class="provider-card" data-value="msteams">
+                            <div class="provider-icon"><i class="fab fa-microsoft"></i></div>
+                            <div class="provider-name">MS Teams</div>
+                            <div class="provider-type">Native Handoff</div>
+                        </button>
+                    </div>
+                    <div class="column is-4">
+                        <button class="provider-card" data-value="facetime">
+                            <div class="provider-icon"><i class="fas fa-video"></i></div>
+                            <div class="provider-name">FaceTime</div>
+                            <div class="provider-type">System Default</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuration Section -->
+        <div id="config-section" class="card">
+            <div class="card-content">
+                <h2 class="title is-4 mb-5">Configure Integration</h2>
+                
+                <!-- OAuth Flow (Twilio/RingCentral) -->
+                <div id="flow-oauth" class="has-text-centered py-5">
+                    <img src="Icons/icon128.png" width="64" class="mb-4" style="opacity: 0.5;">
+                    <p class="mb-5">Connect your account to enable one-click calling and SMS.</p>
+                    <button class="button is-primary is-large is-rounded px-6" id="btn-connect-oauth">
+                        <i class="fas fa-plug mr-2"></i> Connect Account
+                    </button>
+                </div>
+
+                <!-- API Key Flow (Telnyx) -->
+                <div id="flow-apikey" style="display:none;">
+                    <div class="columns is-multiline">
+                        <div class="column is-6">
+                            <div class="field mb-5">
+                                <label class="field-label-custom" id="lbl-sid">Organization ID (Optional)</label>
+                                <div class="control">
+                                    <input class="input" type="text" id="account-sid" placeholder="Optional">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="column is-6">
+                            <div class="field mb-5">
+                                <label class="field-label-custom" id="lbl-token">API Key</label>
+                                <div class="control">
+                                    <input class="input" type="password" id="auth-token" placeholder="KEYxxxxxxxxxxxxxxxx">
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="column is-6">
-                    <div class="field mb-5">
-                        <label class="field-label-custom">Auth Token</label>
-                        <div class="control">
-                            <input class="input" type="password" id="auth-token" placeholder="••••••••••••••••">
-                        </div>
-                    </div>
+
+                <!-- Native Handoff Flow (Teams/FaceTime) -->
+                <div id="flow-native" style="display:none;" class="has-text-centered py-5">
+                    <div class="icon is-large has-text-success mb-4"><i class="fas fa-check-circle fa-2x"></i></div>
+                    <p class="mb-5">No configuration required! PhoneLayer will automatically pass calls to your system's native handler.</p>
                 </div>
-                <div class="column is-6">
+
+                <!-- Common Settings (Caller ID / Personal Phone) -->
+                <div id="common-settings" class="mt-5 pt-5" style="border-top: 1px solid rgba(255,255,255,0.05);">
                     <div class="field mb-5">
-                        <label class="field-label-custom">Twilio Number (Caller ID)</label>
+                        <label class="field-label-custom">Select Your Verified Number <span class="has-text-grey-light">(Caller ID)</span></label>
                         <div class="field has-addons">
                             <div class="control is-expanded">
                                 <div class="select is-fullwidth">
                                     <select id="caller-id-select">
-                                        <option value="">Enter keys to fetch...</option>
+                                        <option value="">Fetch numbers first...</option>
                                     </select>
                                 </div>
                             </div>
                             <div class="control">
-                                <button class="button is-primary" id="btn-fetch-numbers" title="Fetch numbers from Twilio">
-                                    ↻
+                                <button class="button is-primary" id="btn-fetch-numbers" title="Fetch Numbers">
+                                    <i class="fas fa-sync-alt"></i>
                                 </button>
                             </div>
                         </div>
-                        <p class="help has-text-grey-light">Automatically fetched from your Twilio account.</p>
-                    </div>
-                </div>
-                <div class="column is-6">
-                    <div class="field mb-5">
-                        <label class="field-label-custom">Your Personal Phone</label>
-                        <div class="control">
-                            <input class="input" type="text" id="personal-phone" placeholder="+1234567890">
-                        </div>
-                        <p class="help has-text-grey-light">The phone that will ring when you click 'Call'.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="field mb-6">
-                <label class="field-label-custom">Outbound Caller ID</label>
                 <div class="control">
                     <input class="input" type="text" id="caller-id" placeholder="+1234567890">
                 </div>

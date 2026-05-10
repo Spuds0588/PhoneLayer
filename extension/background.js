@@ -18,6 +18,19 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message.action === 'oauth_callback') {
+        chrome.storage.local.get('settings', (result) => {
+            const settings = result.settings || {};
+            // Merge the new OAuth data (e.g. AccountSid) into settings
+            Object.assign(settings, message.data);
+            chrome.storage.local.set({ settings }, () => {
+                console.log('OAuth settings updated:', settings);
+                sendResponse({ success: true });
+            });
+        });
+        return true; // Keep channel open for async
+    }
+
     if (message.action === 'intercept_tel') {
         chrome.storage.local.set({ pendingNumber: message.data.to }, () => {
             chrome.sidePanel.open({ windowId: sender.tab.windowId });

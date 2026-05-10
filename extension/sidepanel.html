@@ -219,5 +219,14 @@
     </div>
 
     <script src="sidepanel.js"></script>
+    <div id="status-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:1000; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:2rem;">
+        <div class="loader mb-4" style="border: 4px solid #f3f3f3; border-top: 4px solid #6a4cff; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite;"></div>
+        <h3 id="status-text" class="title is-4 has-text-white">Dialing your phone...</h3>
+        <p class="has-text-grey-light">Twilio is bridging the call now.</p>
+    </div>
+
+    <style>
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
 </body>
 </html>
